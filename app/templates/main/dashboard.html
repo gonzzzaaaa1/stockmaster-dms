@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Resumen · StockMaster{% endblock %}
+{% set colores = {'Disponible': '#30d158', 'En_Preparacion': '#ff9f0a', 'Reservado': '#64b4ff', 'Vendido': '#aaaab2'} %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Resumen</p>
+    <h1>Hola, {{ current_user.nombre.split(' ')[0] }}</h1>
+    <p class="sub">Estado actual del stock en playa.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('vehiculos.nuevo') }}">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg>
+    Nuevo ingreso
+  </a>
+</header>
+
+<section class="grid grid-4">
+  <article class="kpi glass fade-in">
+    <span class="glow" style="background:#0a84ff"></span>
+    <div class="label"><span class="dot" style="color:#0a84ff;background:#0a84ff"></span>Unidades totales</div>
+    <div class="value">{{ total }}</div>
+    <div class="foot">Registradas en el sistema</div>
+  </article>
+  <article class="kpi glass fade-in">
+    <span class="glow" style="background:#30d158"></span>
+    <div class="label"><span class="dot" style="color:#30d158;background:#30d158"></span>Disponibles</div>
+    <div class="value">{{ conteo.get('Disponible', 0) }}</div>
+    <div class="foot">Listas para la venta</div>
+  </article>
+  <article class="kpi glass fade-in">
+    <span class="glow" style="background:#64b4ff"></span>
+    <div class="label"><span class="dot" style="color:#64b4ff;background:#64b4ff"></span>Reservadas</div>
+    <div class="value">{{ conteo.get('Reservado', 0) }}</div>
+    <div class="foot">Con seña confirmada</div>
+  </article>
+  <article class="kpi glass fade-in">
+    <span class="glow" style="background:#bf5af2"></span>
+    <div class="label"><span class="dot" style="color:#bf5af2;background:#bf5af2"></span>Valor en stock</div>
+    <div class="value">US$ {{ '{:,.0f}'.format(valor_stock).replace(',', '.') }}</div>
+    <div class="foot">Precio de compra, sin vendidos</div>
+  </article>
+</section>
+
+<section class="grid grid-2" style="margin-top:16px">
+  <article class="panel glass fade-in">
+    <h2>Alertas de permanencia</h2>
+    <p class="muted" style="margin:-8px 0 10px;font-size:13px">Unidades con más de {{ dias_alerta }} días en stock (evento 3 del SRS).</p>
+    <div class="list">
+      {% for v in alertas %}
+      <div class="list-item">
+        <div class="grow veh"><b>{{ v.marca }} {{ v.modelo }} · {{ v.anio }}</b><span class="mono">{{ v.vin }}</span></div>
+        <span class="badge s-{{ v.estado.descripcion }}">{{ v.estado.etiqueta }}</span>
+        <span class="chip-warn">{{ v.dias_en_stock }} días</span>
+      </div>
+      {% else %}
+      <p class="muted">Sin alertas. Todo el stock rota dentro del plazo.</p>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel glass fade-in">
+    <h2>Distribución por estado</h2>
+    <div class="stack" role="img" aria-label="Distribución de unidades por estado">
+      {% for e in estados %}{% set n = conteo.get(e, 0) %}{% if total and n %}
+      <i style="width:{{ (n / total * 100)|round(2) }}%;background:{{ colores[e] }}"></i>
+      {% endif %}{% endfor %}
+    </div>
+    <div class="legend">
+      {% for e in estados %}
+      <div><span class="dot" style="color:{{ colores[e] }};background:{{ colores[e] }}"></span>{{ e.replace('_', ' ') }}<b>{{ conteo.get(e, 0) }}</b></div>
+      {% endfor %}
+    </div>
+
+    <h2 style="margin-top:26px">Últimos ingresos</h2>
+    <div class="list">
+      {% for v in recientes %}
+      <div class="list-item">
+        <div class="grow veh"><b>{{ v.marca }} {{ v.modelo }}</b><span>#{{ '%05d'|format(v.id) }} · {{ v.fecha_ingreso.strftime('%d/%m/%Y') }}</span></div>
+        <span class="badge s-{{ v.estado.descripcion }}">{{ v.estado.etiqueta }}</span>
+      </div>
+      {% else %}
+      <p class="muted">Todavía no hay vehículos. <a class="link" href="{{ url_for('vehiculos.nuevo') }}">Registrá el primero</a>.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}
