@@ -1,0 +1,26 @@
+# Render Blueprint: crea la base PostgreSQL y el Web Service vinculados al repo.
+databases:
+  - name: stockmaster-db
+    plan: free
+    databaseName: stockmaster
+    user: stockmaster
+
+services:
+  - type: web
+    name: stockmaster-dms
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn run:app
+    healthCheckPath: /salud
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stockmaster-db
+          property: connectionString
