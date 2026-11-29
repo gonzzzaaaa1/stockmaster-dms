@@ -1,0 +1,44 @@
+{# Campos compartidos entre alta (form.html) y edición (modal en lista.html) #}
+<div class="form-grid">
+  <div class="field full">
+    <label for="{{ p }}vin">VIN (número de chasis)</label>
+    <input class="input mono" id="{{ p }}vin" name="vin" value="{{ datos.get('vin', '') }}" maxlength="17" minlength="17"
+           pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}" autocomplete="off" spellcheck="false" required placeholder="17 caracteres, sin I, O ni Q">
+  </div>
+  <div class="field">
+    <label for="{{ p }}marca">Marca</label>
+    <input class="input" id="{{ p }}marca" name="marca" value="{{ datos.get('marca', '') }}" list="marcas-list" required data-ai>
+  </div>
+  <div class="field">
+    <label for="{{ p }}modelo">Modelo</label>
+    <input class="input" id="{{ p }}modelo" name="modelo" value="{{ datos.get('modelo', '') }}" required>
+  </div>
+  <div class="field">
+    <label for="{{ p }}anio">Año</label>
+    <input class="input" id="{{ p }}anio" name="anio" type="number" min="1950" max="2100" value="{{ datos.get('anio', '') }}" required data-ai>
+  </div>
+  <div class="field">
+    <label for="{{ p }}color">Color</label>
+    <input class="input" id="{{ p }}color" name="color" value="{{ datos.get('color', '') }}" required>
+  </div>
+  <div class="field">
+    <label for="{{ p }}kilometraje">Kilometraje</label>
+    <input class="input" id="{{ p }}kilometraje" name="kilometraje" type="number" min="0" step="1" value="{{ datos.get('kilometraje', '0') }}" required data-ai>
+  </div>
+  <div class="field">
+    <label for="{{ p }}precio_compra">Precio de compra (USD)</label>
+    <input class="input" id="{{ p }}precio_compra" name="precio_compra" type="number" min="1" step="0.01" value="{{ datos.get('precio_compra', '') }}" required data-ai>
+  </div>
+  <div class="field">
+    <label for="{{ p }}estado_id">Estado</label>
+    <select id="{{ p }}estado_id" name="estado_id">
+      {% for e in estados %}
+      <option value="{{ e.id }}" {{ 'selected' if datos.get('estado_id')|string == e.id|string or (not datos.get('estado_id') and e.descripcion == 'Disponible') }}>{{ e.etiqueta }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field full">
+    <label for="{{ p }}observaciones">Observaciones <span class="muted">(opcional)</span></label>
+    <textarea id="{{ p }}observaciones" name="observaciones" rows="2">{{ datos.get('observaciones', '') or '' }}</textarea>
+  </div>
+</div>

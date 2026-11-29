@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import spark_icon %}
+{% block title %}Nuevo ingreso · StockMaster{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">CU-01 · Registrar vehículo</p>
+    <h1>Nuevo ingreso</h1>
+    <p class="sub">La unidad queda en estado <b>Disponible</b> y recibe un ID interno.</p>
+  </div>
+  <a class="btn" href="{{ url_for('vehiculos.listar') }}">Cancelar</a>
+</header>
+
+<form class="panel glass fade-in" method="post" action="{{ url_for('vehiculos.crear') }}" id="form-alta" style="max-width:760px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% with p='', datos=datos %}{% include "vehiculos/_campos.html" %}{% endwith %}
+
+  <div class="ai-inline glass" id="ai-sugerencia" hidden style="margin-top:18px">
+    <span class="spark">{{ spark_icon() }}</span>
+    <div class="grow">
+      <div style="font-size:13px;color:var(--text-2)">Valor de mercado estimado por IA</div>
+      <div style="font-weight:650;font-size:17px" data-ai-out>—</div>
+    </div>
+    <span data-ai-margin style="font-weight:600;font-size:14px"></span>
+  </div>
+
+  <div class="modal-foot">
+    <button class="btn btn-primary" type="submit">Registrar vehículo</button>
+  </div>
+</form>
+
+<datalist id="marcas-list">{% for m in marcas %}<option value="{{ m }}">{% endfor %}</datalist>
+{% endblock %}
+{% block scripts %}
+<script>SM.aiInline(document.getElementById('form-alta'), document.getElementById('ai-sugerencia'), "{{ url_for('ia.predecir') }}");</script>
+{% endblock %}

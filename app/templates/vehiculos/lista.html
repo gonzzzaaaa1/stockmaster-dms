@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Inventario · StockMaster{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Inventario</p>
+    <h1>Gestión de unidades</h1>
+    <p class="sub">{{ vehiculos|length }} {{ 'unidad' if vehiculos|length == 1 else 'unidades' }}{{ ' encontradas' if q or estado_id }}</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('vehiculos.nuevo') }}">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg>
+    Nuevo ingreso
+  </a>
+</header>
+
+<form class="toolbar glass" method="get">
+  <label class="search">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+    <input class="input" type="search" name="q" value="{{ q }}" placeholder="Buscar por VIN, marca, modelo o color" aria-label="Buscar">
+    {% if estado_id %}<input type="hidden" name="estado" value="{{ estado_id }}">{% endif %}
+  </label>
+  <nav class="segmented" aria-label="Filtrar por estado">
+    <a href="{{ url_for('vehiculos.listar', q=q or None) }}" class="{{ 'active' if not estado_id }}">Todos</a>
+    {% for e in estados %}
+    <a href="{{ url_for('vehiculos.listar', q=q or None, estado=e.id) }}" class="{{ 'active' if estado_id == e.id }}">{{ e.etiqueta }}</a>
+    {% endfor %}
+  </nav>
+</form>
+
+<section class="glass table-wrap fade-in">
+  {% if vehiculos %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>Vehículo</th><th>VIN</th><th class="num">Km</th>
+        <th class="num">Compra</th><th class="num">Estimado IA</th><th>Estado</th><th>En stock</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in vehiculos %}{% set est = estimados[v.id] %}
+      <tr data-id="{{ v.id }}">
+        <td class="mono muted">#{{ '%05d'|format(v.id) }}</td>
+        <td><div class="veh"><b>{{ v.marca }} {{ v.modelo }}</b><span>{{ v.anio }} · {{ v.color }}</span></div></td>
+        <td class="mono">{{ v.vin }}</td>
+        <td class="num">{{ '{:,}'.format(v.kilometraje).replace(',', '.') }}</td>
+        <td class="num">US$ {{ '{:,.0f}'.format(v.precio_compra|float).replace(',', '.') }}</td>
+        <td class="num">
+          {% if est is not none %}
+            US$ {{ '{:,.0f}'.format(est).replace(',', '.') }}
+            {% set m = est - (v.precio_compra|float) %}
+            <div style="font-size:12px" class="{{ 'delta-up' if m >= 0 else 'delta-down' }}">{{ '+' if m >= 0 }}{{ '{:,.0f}'.format(m).replace(',', '.') }}</div>
+          {% else %}—{% endif %}
+        </td>
+        <td><span class="badge s-{{ v.estado.descripcion }}">{{ v.estado.etiqueta }}</span></td>
+        <td class="{{ 'chip-warn' if v.dias_en_stock > dias_alerta and v.estado.descripcion != 'Vendido' else 'muted' }}">{{ v.dias_en_stock }} d</td>
+        <td>
+          <div class="actions">
+            <button class="btn icon-btn" type="button" data-edit="{{ v.id }}" aria-label="Editar {{ v.marca }} {{ v.modelo }}" title="Editar">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.5l2.5 2.5L6 12.5H3.5V10z"/></svg>
+            </button>
+            <button class="btn btn-danger icon-btn" type="button" data-delete="{{ v.id }}" data-label="{{ v.marca }} {{ v.modelo }} ({{ v.vin }})" aria-label="Eliminar" title="Eliminar">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>
+            </button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-4.5l-2-5H7l-2 5z"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg>
+    <p>{{ 'No hay resultados para ese filtro.' if q or estado_id else 'Todavía no hay unidades en el inventario.' }}</p>
+    <a class="btn btn-primary" href="{{ url_for('vehiculos.nuevo') }}">Registrar vehículo</a>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Modal: editar (PUT) -->
+<dialog id="dlg-edit" aria-labelledby="dlg-edit-title">
+  <form class="modal glass" id="form-edit" method="dialog">
+    <div class="modal-head">
+      <h2 id="dlg-edit-title">Editar unidad</h2>
+      <button class="btn btn-ghost icon-btn" value="cancel" formnovalidate aria-label="Cerrar">✕</button>
+    </div>
+    <div class="errors" data-errors></div>
+    {% with p='e-', datos={} %}{% include "vehiculos/_campos.html" %}{% endwith %}
+    <div class="modal-foot">
+      <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn btn-primary" type="submit" data-save>Guardar cambios</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Modal: eliminar (DELETE) -->
+<dialog id="dlg-delete" class="modal-sm" aria-labelledby="dlg-del-title">
+  <form class="modal glass" method="dialog">
+    <h2 id="dlg-del-title">¿Eliminar unidad?</h2>
+    <p class="sub" data-del-label></p>
+    <p class="muted" style="font-size:13px">Esta acción no se puede deshacer.</p>
+    <div class="modal-foot">
+      <button class="btn" value="cancel">Cancelar</button>
+      <button class="btn btn-danger" value="ok" data-confirm>Eliminar</button>
+    </div>
+  </form>
+</dialog>
+
+<datalist id="marcas-list">{% for m in ['Toyota','Volkswagen','Ford','Chevrolet','Fiat','Renault','Peugeot','Honda','Nissan','Jeep'] %}<option value="{{ m }}">{% endfor %}</datalist>
+{% endblock %}
+{% block scripts %}
+<script>SM.crud("{{ url_for('vehiculos.listar') }}");</script>
+{% endblock %}
