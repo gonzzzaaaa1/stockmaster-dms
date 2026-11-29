@@ -1,0 +1,1 @@
+"""Tests de StockMaster DMS."""
