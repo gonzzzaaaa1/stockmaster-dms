@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import brand_icon %}
+{% block title %}Iniciar sesión · StockMaster{% endblock %}
+{% block body %}
+<div class="auth">
+  <section class="auth-card glass fade-in">
+    <div class="brand"><span class="brand-mark">{{ brand_icon() }}</span></div>
+    <h1>StockMaster DMS</h1>
+    <p class="sub">Gestión de inventario vehicular</p>
+    <form method="post" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="email">Email</label>
+        <input class="input" id="email" name="email" type="email" autocomplete="email" required autofocus placeholder="nombre@concesionaria.com">
+      </div>
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <label class="check"><input type="checkbox" name="recordar"> Mantener sesión iniciada</label>
+      <button class="btn btn-primary" type="submit">Ingresar</button>
+    </form>
+    <p class="auth-foot">¿No tenés cuenta? <a class="link" href="{{ url_for('auth.registro') }}">Crear cuenta</a></p>
+  </section>
+</div>
+{% endblock %}
