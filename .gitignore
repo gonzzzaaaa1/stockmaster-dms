@@ -1,0 +1,22 @@
+# Entorno virtual
+.venv/
+venv/
+
+# Variables de entorno (secretos)
+.env
+
+# Base de datos local
+instance/
+*.db
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
