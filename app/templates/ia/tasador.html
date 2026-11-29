@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import spark_icon %}
+{% block title %}Tasador IA · StockMaster{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Inteligencia artificial</p>
+    <h1>Tasador de mercado</h1>
+    <p class="sub">Regresión lineal entrenada con scikit-learn. Mové los controles y la predicción se actualiza en tiempo real.</p>
+  </div>
+</header>
+
+{% if not disponible %}
+<div class="panel glass"><p>El modelo no está cargado. Ejecutá <code class="mono">python ml/train.py</code> y reiniciá la app.</p></div>
+{% else %}
+<section class="grid grid-2">
+  <form class="panel glass fade-in" id="form-tasador" onsubmit="return false">
+    <div class="field">
+      <label for="t-marca">Marca</label>
+      <select id="t-marca" name="marca">{% for m in marcas %}<option {{ 'selected' if m == 'Toyota' }}>{{ m }}</option>{% endfor %}</select>
+    </div>
+
+    <div class="field" style="margin-top:20px">
+      <div class="range-val"><label for="t-anio">Año</label><b data-show="anio"></b></div>
+      <input class="range-input" id="t-anio" name="anio" type="range" min="{{ anio_actual - 15 }}" max="{{ anio_actual }}" value="{{ anio_actual - 4 }}">
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <div class="range-val"><label for="t-km">Kilometraje</label><b data-show="kilometraje"></b></div>
+      <input class="range-input" id="t-km" name="kilometraje" type="range" min="0" max="250000" step="1000" value="55000">
+    </div>
+
+    <div class="field" style="margin-top:18px">
+      <label for="t-pc">Precio de compra (USD) <span class="muted">opcional, para calcular margen</span></label>
+      <input class="input" id="t-pc" name="precio_compra" type="number" min="0" step="100" placeholder="Ej. 18000">
+    </div>
+  </form>
+
+  <article class="result glass fade-in" id="resultado" aria-live="polite">
+    <div style="display:flex;justify-content:center;margin-bottom:12px"><span class="spark" style="width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#7d5cff,#3a7bff);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)">{{ spark_icon() }}</span></div>
+    <div class="muted" style="font-size:13px;font-weight:550">Precio de venta estimado</div>
+    <div class="price" data-price>—</div>
+    <div class="range" data-range></div>
+    <div class="metric-row">
+      <div class="metric" data-margin-box hidden>Margen<b data-margin></b></div>
+      <div class="metric">R² del modelo<b>{{ info.metricas.r2 }}</b></div>
+      <div class="metric">Error medio (MAE)<b>± US$ {{ '{:,.0f}'.format(info.metricas.mae_usd).replace(',', '.') }}</b></div>
+    </div>
+    <p class="muted" style="font-size:12px;margin:18px 0 0">{{ info.algoritmo }} · entrenado {{ info.entrenado.replace('T', ' ') }} · {{ info.metricas.n_train }} muestras</p>
+  </article>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if disponible %}<script>SM.tasador("{{ url_for('ia.predecir') }}");</script>{% endif %}
+{% endblock %}
