@@ -5,7 +5,7 @@
   <div>
     <p class="eyebrow">Inventario</p>
     <h1>Gestión de unidades</h1>
-    <p class="sub">{{ vehiculos|length }} {{ 'unidad' if vehiculos|length == 1 else 'unidades' }}{{ ' encontradas' if q or estado_id }}</p>
+    <p class="sub" data-count="{{ 'filtrado' if q or estado_id else 'total' }}">{{ vehiculos|length }} {{ 'unidad' if vehiculos|length == 1 else 'unidades' }}{% if q or estado_id %} {{ 'encontrada' if vehiculos|length == 1 else 'encontradas' }}{% endif %}</p>
   </div>
   <a class="btn btn-primary" href="{{ url_for('vehiculos.nuevo') }}">
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg>

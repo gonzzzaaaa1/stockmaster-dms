@@ -82,9 +82,22 @@
       const { ok, data } = await api(`${base}/${currentId}`, 'DELETE');
       if (!ok) return toast('No se pudo eliminar.', 'error');
       const row = document.querySelector(`tr[data-id="${currentId}"]`);
-      row?.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(20px)' }], { duration: 350, easing: 'ease-out' })
-        .finished.then(() => row.remove());
-      toast(data.mensaje, 'success');
+      if (!row) return toast(data.mensaje, 'success');
+      row.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(20px)' }], { duration: 350, easing: 'ease-out' })
+        .finished.then(() => {
+          row.remove();
+          const quedan = document.querySelectorAll('tr[data-id]').length;
+          // Sin filas, el estado vacío lo arma el servidor: recargamos con el aviso pendiente.
+          if (!quedan) { sessionStorage.setItem('sm-toast', data.mensaje); return location.reload(); }
+          const contador = document.querySelector('[data-count]');
+          if (contador) {
+            const unidad = quedan === 1 ? 'unidad' : 'unidades';
+            const sufijo = contador.dataset.count === 'filtrado'
+              ? (quedan === 1 ? ' encontrada' : ' encontradas') : '';
+            contador.textContent = `${quedan} ${unidad}${sufijo}`;
+          }
+          toast(data.mensaje, 'success');
+        });
     });
 
     const pending = sessionStorage.getItem('sm-toast');
