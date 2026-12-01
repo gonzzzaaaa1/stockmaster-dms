@@ -14,6 +14,10 @@ def _database_url() -> str:
     # Render entrega "postgres://"; SQLAlchemy 2 exige "postgresql://"
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
+    # SQLAlchemy 2.1 cambió el driver por defecto de postgresql:// a psycopg (v3).
+    # Declaramos el driver explícitamente porque el proyecto usa psycopg2-binary.
+    if url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
     return url
 
 
